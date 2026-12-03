@@ -34,6 +34,10 @@ from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense, Dropout, Flatten, Activation
 import matplotlib.pyplot as plt
 
+
+# Early stopping callback
+early_stop = tensorflow.keras.callbacks.EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True, verbose=1)
+
 # Rutas de entrenamiento y validacion
 data_train = "Dataset_Transito/entrenar"
 data_validation = "Dataset_Transito/validar"
@@ -47,13 +51,23 @@ height, width = 200, 200
 # Tamano de kernel para las capas convolucionales
 kernel_1 = 32
 kernel_2 = 64
+kernel_3 = 128
 
 kernel_1_size = (3, 3)
 kernel_2_size = (3, 3)
+kernel_3_size = (3, 3)
 size_pooling = (3, 3)
 
 # Preprocesamiento (sin horizontal_flip para no invertir el texto de las señales)
-training = ImageDataGenerator(rescale=1/255, zoom_range=0.2)
+training = ImageDataGenerator(
+    rescale=1/255,
+    zoom_range=0.2,
+    rotation_range=10,
+    width_shift_range=0.1,
+    height_shift_range=0.1,
+    shear_range=0.1,
+    brightness_range=[0.8, 1.2]
+)
 validation = ImageDataGenerator(rescale=1/255)
 
 images_train = training.flow_from_directory(
@@ -84,6 +98,11 @@ RNC.add(Conv2D(kernel_2, kernel_size=kernel_2_size, padding="same", activation="
 # Reduccion del mapa de caracteristicas
 RNC.add(MaxPooling2D(pool_size=size_pooling))
 
+# Tercera capa convolucional
+RNC.add(Conv2D(kernel_3, kernel_size=kernel_3_size, padding="same", activation="relu"))
+# Reduccion del mapa de caracteristicas
+RNC.add(MaxPooling2D(pool_size=size_pooling))
+
 # FASE DE CLASIFICACION, conexion al Perceptron multicapa
 RNC.add(Flatten())
 # Primera capa oculta
@@ -97,7 +116,7 @@ RNC.add(Dense(images_train.num_classes, activation="softmax"))
 RNC.compile(loss="categorical_crossentropy", optimizer="adam", metrics=["acc", "mse"])
 
 # Entrenamiento de la RNC
-historic = RNC.fit(images_train, validation_data=images_validation, epochs=epochs, verbose=1)
+historic = RNC.fit(images_train, validation_data=images_validation, epochs=epochs, callbacks=[early_stop], verbose=1)
 
 # Guardar el modelo y los pesos generados
 RNC.save("Model/modeloRNC_transito.h5")

@@ -5,6 +5,8 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+entrenamiento_ciclico.py
+Entrenamiento_Transito_2.py
 
 # IDE
 .vscode/
