@@ -1,0 +1,31 @@
+# Python virtual environments
+.venv*/
+venv*/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+
+# Large model files (optional - keep if you want to track weights)
+# Model/*.h5
+# Model/*.weights.h5
+
+# Dataset (optional - can be large)
+# Dataset_Transito/
